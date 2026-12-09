@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Taboo – A1 Speaking Game</title>
+<style>
+:root{--ink:#203044;--teal:#167c80;--mint:#e7f4f1;--orange:#f4a261;--paper:#fffdf9;--muted:#667085}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#eaf5f3,#fff7ed);font-family:Arial,Helvetica,sans-serif;color:var(--ink);min-height:100vh;padding:18px}
+main{max-width:560px;margin:0 auto}
+header{text-align:center;padding:12px 8px 18px}
+h1{font-size:clamp(2rem,8vw,3rem);margin:0;color:var(--teal);letter-spacing:.03em}
+.subtitle{margin:7px 0 0;color:var(--muted);font-weight:600}
+.panel{background:var(--paper);border:1px solid #dce7e3;border-radius:22px;padding:20px;box-shadow:0 10px 28px #20304412}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{background:var(--mint);color:var(--teal);padding:7px 11px;border-radius:99px;font-size:.82rem;font-weight:700}
+h2{font-size:clamp(1.7rem,7vw,2.4rem);text-align:center;margin:22px 0 6px}
+.instruction{text-align:center;color:var(--muted);font-size:.95rem;margin:0 0 18px}
+.clues{display:grid;gap:10px}
+.clue{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e1e7e5;border-radius:14px;background:white;min-height:58px}
+.clue.hidden{opacity:.55;background:#f6f7f6}
+.num{width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--teal);display:grid;place-items:center;font-weight:800;flex:none}
+.words{font-size:1.04rem;font-weight:700;flex:1}
+.points{font-size:.9rem;font-weight:800;color:#b56a19;white-space:nowrap}
+.clue.hidden .words{color:#8a929b;font-weight:500}
+.clue.hidden .points{color:#8a929b}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+button{border:0;border-radius:14px;padding:14px 12px;font-size:1rem;font-weight:800;cursor:pointer}
+button:focus-visible{outline:3px solid #f4a261;outline-offset:3px}
+.primary{background:var(--teal);color:white}
+.secondary{background:#edf1ef;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.rules{margin-top:16px;font-size:.92rem;line-height:1.5;color:#475467}
+.rules summary{font-weight:800;cursor:pointer;color:var(--teal)}
+.rules ul{padding-left:20px}
+.footer{text-align:center;color:var(--muted);font-size:.8rem;margin:14px 0}
+#status{min-height:1.3em;text-align:center;color:var(--teal);font-weight:700;margin:12px 0 0}
+@media(max-width:390px){body{padding:10px}.panel{padding:15px}.points{font-size:.82rem}.words{font-size:.98rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>JOB TABOO!</h1>
+<p class="subtitle">A1 Speaking Challenge</p>
+</header>
+<section class="panel" aria-live="polite">
+<div class="topline">
+<span class="pill" id="counter">Card 1 of 30</span>
+<span class="pill">Maximum: 5 points</span>
+</div>
+<h2 id="job">NURSE</h2>
+<p class="instruction">Describe the job. Don't say the profession!</p>
+<div class="clues" id="clues"></div>
+<div class="controls">
+<button class="secondary" id="reveal">Reveal next clue</button>
+<button class="primary" id="next">Next card ↻</button>
+</div>
+<p id="status" role="status"></p>
+</section>
+<details class="rules">
+<summary>How to play</summary>
+<ul>
+<li>Work in pairs: one student describes, the other guesses.</li>
+<li>The speaker uses the clues in order and makes a complete sentence for each one.</li>
+<li>The listener can guess after each clue. Stop when the job is guessed.</li>
+<li>Points: clue 1 = 5, clue 2 = 4, clue 3 = 3, clue 4 = 2, clue 5 = 1.</li>
+<li>If nobody guesses after five clues, invent an extra clue. No points are awarded for extra clues.</li>
+<li>Swap roles for the next card!</li>
+</ul>
+</details>
+<p class="footer">The cards are shuffled automatically. All 30 jobs appear before the deck repeats.</p>
+</main>
+<script>
+const deck = [
+["Accountant",["work / in an office","work / with numbers","use / a computer","help / companies","have / special qualifications"]],
+["Actor",["work / in films or plays","learn / words","wear / special clothes","work / with other people","travel / for work"]],
+["Administrator",["work / in an office","use / a computer","answer / emails and phone calls","organise / information","work / with other people"]],
+["Architect",["work / in an office","design / buildings","use / a computer","draw / plans","have / special qualifications"]],
+["Builder",["work / outside","work / in a team","make / things","wear / special clothes","use / tools"]],
+["Chef",["work / inside","work / in a restaurant","make / food","wear / special clothes","work / long hours"]],
+["Cleaner",["work / inside","clean / rooms","use / special products","work / in different places","work / early in the morning"]],
+["Dentist",["work / inside","work / with the public","look / at people's teeth","help / people","have / special qualifications"]],
+["Doctor",["work / in a hospital","work / in a team","help / people","work / long hours","have / special qualifications"]],
+["Engineer",["work / in an office or outside","design / things","use / a computer","solve / problems","have / special qualifications"]],
+["Factory worker",["work / inside","work / in a factory","make / things","work / in a team","wear / special clothes"]],
+["Flight attendant",["travel / a lot","work / with the public","speak / foreign languages","wear / a uniform","work / long hours"]],
+["Footballer",["work / outside","work / in a team","travel / for work","train / every day","wear / special clothes"]],
+["Guide",["work / with the public","speak / foreign languages","travel / for work","talk / to groups","work / outside"]],
+["Hairdresser",["work / inside","work / with the public","cut / hair","use / special tools","talk / to people"]],
+["Journalist",["work / inside and outside","write / articles","speak / to people","travel / for work","use / a computer"]],
+["Lawyer",["work / in an office","talk / to people","help / people","read / a lot","have / special qualifications"]],
+["Bank manager",["work / in an office","work / with numbers","work / with the public","wear / smart clothes","be responsible for / a team"]],
+["Model",["work / with photographers","wear / special clothes","travel / for work","work / with the public","take / photos"]],
+["Musician",["work / inside and outside","play / an instrument","work / in a team","travel / for work","perform / for people"]],
+["Nurse",["work / long hours","work / in a hospital","wear / a uniform","help / people","work / at night"]],
+["Pilot",["travel / a lot","work / long hours","wear / a uniform","speak / English","work / in a team"]],
+["Police officer",["work / outside","wear / a uniform","drive / a lot","work / in a team","help / people"]],
+["Receptionist",["work / in an office","work / with the public","answer / phone calls","use / a computer","welcome / visitors"]],
+["Shop assistant",["work / inside","work / with the public","help / customers","work / at the weekend","wear / special clothes"]],
+["Soldier",["work / outside","wear / a uniform","work / in a team","travel / for work","work / long hours"]],
+["Taxi driver",["drive / a lot","work / with the public","work / long hours","work / at night","know / the city"]],
+["Teacher",["work / inside","work / with students","work / in a team","have / special qualifications","prepare / lessons"]],
+["Vet",["work / inside","work / with animals","help / animals","have / special qualifications","work / with the public"]],
+["Waiter",["work / in a restaurant","work / with the public","work / in a team","work / in the evening","carry / food and drinks"]]
+];
+let order=[], index=0, shown=0;
+const $ = id => document.getElementById(id);
+function shuffleDeck(){
+  order = [...Array(deck.length).keys()];
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+  index=0; render();
+}
+function render(){
+  const [job, prompts]=deck[order[index]];
+  $("job").textContent=job.toUpperCase();
+  $("counter").textContent=`Card ${index+1} of ${deck.length}`;
+  shown=0;
+  $("status").textContent="";
+  $("reveal").disabled=false;
+  $("reveal").textContent="Reveal next clue";
+  const holder=$("clues"); holder.innerHTML="";
+  prompts.forEach((prompt,i)=>{
+    const row=document.createElement("div");
+    row.className="clue hidden";
+    row.id=`clue-${i}`;
+    row.innerHTML=`<span class="num">${i+1}</span><span class="words">Clue hidden</span><span class="points">${5-i} ${5-i===1?"point":"points"}</span>`;
+    holder.appendChild(row);
+  });
+}
+function revealNext(){
+  if(shown>=5)return;
+  const [job,prompts]=deck[order[index]];
+  const row=$(`clue-${shown}`);
+  row.classList.remove("hidden");
+  row.querySelector(".words").textContent=prompts[shown];
+  shown++;
+  if(shown===5){
+    $("reveal").disabled=true;
+    $("reveal").textContent="All clues revealed";
+    $("status").textContent="No guess? Make up an extra clue!";
+  }
+}
+function nextCard(){
+  index++;
+  if(index>=deck.length){
+    shuffleDeck();
+    $("status").textContent="New shuffled deck! Play again.";
+  }else render();
+}
+$("reveal").addEventListener("click",revealNext);
+$("next").addEventListener("click",nextCard);
+shuffleDeck();
+</script>
+</body>
+</html>
